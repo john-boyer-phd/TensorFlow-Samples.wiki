@@ -98,7 +98,7 @@ One line of code that helps makes **this tutorial unique** is the one that creat
 
     n_inputs = n
     n_hidden1 = n 
-    **###** n_hidden2 = n // 2
+    ### n_hidden2 = n // 2
     n_outputs = 2   # Two output classes: defaulting or non-defaulting on loan
 
     X = tf.placeholder(tf.float64, shape=(None, n_inputs), name='X')
@@ -106,10 +106,10 @@ One line of code that helps makes **this tutorial unique** is the one that creat
     with tf.name_scope('nn'):
         hidden1 = make_nn_layer('hidden1', n_hidden1, X, **activation=tf.nn.relu**)
         hidden2 = hidden1
-        **###** hidden2 = make_nn_layer('hidden2', n_hidden2, hidden1, activation=tf.nn.relu)
+        ### hidden2 = make_nn_layer('hidden2', n_hidden2, hidden1, activation=tf.nn.relu)
 
         outputs = make_nn_layer('outputs', n_outputs, hidden2) 
-        **outputs = tf.identity(outputs, "nn_output")**
+        outputs = tf.identity(outputs, "nn_output")
     
     y = tf.placeholder(tf.int64, shape=(None), name='y')
 
@@ -124,11 +124,11 @@ What we’ve done so far is to create the main part of a TensorFlow compute grap
     learning_rate = 0.01
     with tf.name_scope("train"):
         optimizer = tf.train.GradientDescentOptimizer(learning_rate)
-        **training_op** = optimizer.minimize(loss)
+        training_op = optimizer.minimize(loss)
     
     with tf.name_scope("test"):
         correct = tf.nn.in_top_k(tf.cast(outputs, tf.float32), y, 1)
-        **accuracy** = tf.reduce_mean(tf.cast(correct, tf.float32))    
+        accuracy = tf.reduce_mean(tf.cast(correct, tf.float32))    
 
 Now we’re going to do a quick little cell that sets up our ability to save the model once it is trained. You only need to do these mkdir commands the first time you run the notebook, so you may want to put them in a separate cell to make it easier to skip them. Also, in Data Science Experience Local, you only need the second mkdir.
 
@@ -152,7 +152,7 @@ One aspect of **this tutorial that is made evident** (relative to other tutorial
     with tf.Session() as training_session:
         init.run()
     
-        **for epoch** in range(n_epochs):
+        for epoch in range(n_epochs):
         
             # Shuffling (across batches) is easier to do for small data sets and
             # helps increase accuracy
@@ -162,16 +162,16 @@ One aspect of **this tutorial that is made evident** (relative to other tutorial
             dependent_train = [ts_elem[1] for ts_elem in training_set]
         
             # Loop through the whole training set in batches
-            **for batch_num** in range(m_train // batch_size):
+            for batch_num in range(m_train // batch_size):
                 X_batch, y_batch = get_training_batch(batch_num, batch_size)
-                **training_session.run(training_op, feed_dict={X: X_batch, y: y_batch})**
+                training_session.run(training_op, feed_dict={X: X_batch, y: y_batch})
 
             if epoch % 100 == 99:
                 acc_train = accuracy.eval(feed_dict={X: predictors_train, y: dependent_train})
                 acc_test = accuracy.eval(feed_dict={X: predictors_test, y: dependent_test})
                 print(epoch+1, "Training accuracy:", acc_train, "Testing accuracy:", acc_test)
 
-        **save_path = saver.save(training_session, "../datasets/Neural Net/Neural Net.ckpt")**
+        save_path = saver.save(training_session, "../datasets/Neural Net/Neural Net.ckpt")
 
 Yet another reason why **this tutorial is unique** is that we’ll actually take a little sidebar to understand why, when doing business with a real stakeholder customer, we need to have a second test set, often called a **validation set** or a **blind set**. Why do we need a second test set? When I ask this, the usual reply is something like, “I don’t know, to double-check accuracy?”  Well, sort of. But if you look at the structure of training, the weights and biases are affected not just by by the training data. Indirectly, they are also affected by the test data because we choose n_epochs to keep running training epochs _**until we get the best accuracy on the test set**_. In other words, we’re teaching to the test. The validation set or blind set has no such indirect effect on the weights and biases computed for the neural network. It is simply another test set that, to ensure construct validity, should be randomly from the same pool of data that the training set and test set are randomly selected from. In this way, the validation set is not just the ‘final exam’, it’s the first experience of the real world. Sidebar complete.
 
