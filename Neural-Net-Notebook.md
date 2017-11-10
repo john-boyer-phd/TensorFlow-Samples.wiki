@@ -18,18 +18,18 @@ The first cell of the Jupyter Python notebook has to do some version of reading 
 
 The next cell of code below assumes a Pandas dataframe named ‘df_data_1’ and uses it to extract the data into numpy arrays needed as input to the TensorFlow API. The comprehension in the first np.array() removes instances (rows) that have a missing label.
 
-`import numpy as np
+    import numpy as np
 
-# Make a numpy array from the dataframe, except remove rows with no value for 'default'
-i = list(df_data_1.columns.values).index('default')
-data = np.array([x for x in df_data_1.values if x[i] in ['0', '1']])
+    # Make a numpy array from the dataframe, except remove rows with no value for 'default'
+    i = list(df_data_1.columns.values).index('default')
+    data = np.array([x for x in df_data_1.values if x[i] in ['0', '1']])
 
-# Remove the columns for preddef1, predef2 and preddef3
-data = np.delete(data, slice(9,12), axis=1)
+    # Remove the columns for preddef1, predef2 and preddef3
+    data = np.delete(data, slice(9,12), axis=1)
 
-# Separate the 'predictors' (aka 'features') from the dependent variable (aka 'label') that we will learn how to predict
-predictors = np.delete(data, 8, axis=1)
-dependent = np.delete(data, slice(0, 8), axis=1)`
+    # Separate the 'predictors' (aka 'features') from the dependent variable (aka 'label') that we will learn how to predict
+    predictors = np.delete(data, 8, axis=1)
+    dependent = np.delete(data, slice(0, 8), axis=1)
 
 The next cell reshapes the data just a bit. The predictors are separated from the dependent variable. The labeled data is converted from strings to integers, and the dependent array is flattened to one dimension to match the shape of the data that will come from the neural network output layer.  The predictors are converted to all floats to facilitate matrix multiplication with weights and biases within the neural network.
 
@@ -201,9 +201,9 @@ The cell below mocks up having a REST API receiving and converting to numpy a ba
     
 Finally, to add one more feature that makes this tutorial unique, let’s look at how to get the actual confidence values for the predictions. Somehow, this may not have seemed as important when doing the MNIST hand-written digit tutorial, but in a business context it’s important to know how much confidence we have in an answer.  
 
-`     dependent_prob = inference_session.run(tf_inference.nn.softmax(nn_output), feed_dict={X: predictors_received})
+    dependent_prob = inference_session.run(tf_inference.nn.softmax(nn_output), feed_dict={X: predictors_received})
 
-     confidences = [p[dependent_pred[i]] for i, p in enumerate(dependent_prob)]`
+    confidences = [p[dependent_pred[i]] for i, p in enumerate(dependent_prob)]
     
 To get the confidence values, we do something interesting with the compute graph. Remember, it’s just a compute graph and won’t bite. In this case, we pop a new root node onto the output layer to apply the softmax function, which gives the probability of occurrence of each output value. Then, we do one last comprehension to ferret out the confidences of the predicted labels for each feature instance. 
 
